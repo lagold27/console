@@ -374,17 +374,24 @@ export const setup = memoizeOne((setupArgs: SetConfigArguments) => {
 
   // Ensure yaml workers are being loaded locally as well
   loader.init().then(() => {
+    const resolveWorkerUrl = (scriptName: string) => {
+      const assetsBase = config.assetsPath || getBasePath() || '/';
+      const baseUrl = new URL(assetsBase, window.location.origin);
+      const baseHref = baseUrl.href.endsWith('/') ? baseUrl.href : `${baseUrl.href}/`;
+      return new URL(`static/js/${scriptName}`, baseHref).toString();
+    };
+
     window.MonacoEnvironment = {
       getWorkerUrl(_, label: string): string {
         switch (label) {
           case 'editorWorkerService': {
-            return `${window.location.origin}/static/js/editor.worker.js`;
+            return resolveWorkerUrl('editor.worker.js');
           }
           case 'typescript': {
-            return `${window.location.origin}/static/js/ts.worker.js`;
+            return resolveWorkerUrl('ts.worker.js');
           }
           default: {
-            return `${window.location.origin}/static/js/${label}.worker.js`;
+            return resolveWorkerUrl(`${label}.worker.js`);
           }
         }
       },
